@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.tutorial</groupId>
+  <artifactId>tutorial</artifactId>
+  <version>1.0-SNAPSHOT</version>
+
+  <name>tutorial</name>
+  <!-- FIXME change it to the project's website -->
+  <url>http://www.example.com</url>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.source>21</maven.compiler.source>
+    <maven.compiler.target>21</maven.compiler.target>
+    <airflow.supervisor.schema.version>2026-06-16</airflow.supervisor.schema.version>
+    <version.airflow.sdk>1.0.0-beta1</version.airflow.sdk>
+  </properties>
+
+  <!-- BOM do language SDK-->
+  <dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>org.apache.airflow</groupId>
+            <artifactId>airflow-sdk-bom</artifactId>
+            <version>${version.airflow.sdk}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>4.11</version>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- Source: https://mvnrepository.com/artifact/org.apache.airflow/airflow-sdk -->
+    <dependency>
+        <groupId>org.apache.airflow</groupId>
+        <artifactId>airflow-sdk</artifactId>
+    </dependency>
+
+  </dependencies>
+
+  
+
+  <build>
+    
+    <plugins>
+      <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.13.0</version>
+          <configuration>
+              <annotationProcessorPaths>
+                  <path>
+                      <groupId>org.apache.airflow</groupId>
+                      <artifactId>airflow-sdk-processor</artifactId>
+                      <version>${version.airflow.sdk}</version>
+                  </path>
+              </annotationProcessorPaths>
+          </configuration>
+        </plugin>
+
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-shade-plugin</artifactId>
+            <version>3.6.0</version>
+            <executions>
+                <execution>
+                    <phase>package</phase>
+                    <goals><goal>shade</goal></goals>
+                    <configuration>
+                        <transformers>
+                            <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                <!-- Replace with your BundleBuilder implementation. -->
+                                <mainClass>com.tutorial.MyBundle</mainClass>
+                                <manifestEntries>
+                                    <!-- Resolved from the BOM; do not hard-code this value. -->
+                                    <Airflow-Supervisor-Schema-Version>${airflow.supervisor.schema.version}</Airflow-Supervisor-Schema-Version>
+                                </manifestEntries>
+                            </transformer>
+                        </transformers>
+                    </configuration>
+                </execution>
+            </executions>
+        </plugin>
+    </plugins>
+
+        
+  </build>
+
+
+</project>
+
